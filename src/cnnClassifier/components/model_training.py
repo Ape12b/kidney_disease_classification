@@ -2,6 +2,7 @@
 import tensorflow as tf
 from pathlib import Path
 from cnnClassifier.entity.config_entity import ModelTrainingConfig
+from cnnClassifier.components.dataset_split import build_manifest, make_dataset, save_training_manifest
 
 class ModelTraining:
     def __init__(self, config: ModelTrainingConfig):
@@ -17,21 +18,11 @@ class ModelTraining:
         img_width = self.config.params_image_size[:-1][1]
         img_size = (img_height, img_width)
         
-        self.train_ds = tf.keras.utils.image_dataset_from_directory(
-                self.config.training_data,
-                validation_split=0.2,
-                subset="training",
-                seed=123,
-                image_size=img_size,
-                batch_size=self.config.params_batch_size)
-        
-        self.val_ds = tf.keras.utils.image_dataset_from_directory(
-                self.config.training_data,
-                validation_split=0.2,
-                subset="validation",
-                seed=123,
-                image_size=img_size,
-                batch_size=self.config.params_batch_size)
+        self.split_manifest = build_manifest(self.config.training_data)
+        self.train_ds = make_dataset(self.config.training_data, self.split_manifest, "train",
+                                     img_size, self.config.params_batch_size, shuffle=True)
+        self.val_ds = make_dataset(self.config.training_data, self.split_manifest, "validation",
+                                   img_size, self.config.params_batch_size)
         
         # Optimizing
         AUTOTUNE = tf.data.AUTOTUNE
@@ -57,7 +48,8 @@ class ModelTraining:
                 tf.keras.layers.RandomZoom(0.1),
             ]
             )
-        self.train_ds = self.train_ds.map(lambda x, y: (data_augmentation(x), y))             
+        if self.config.params_is_augmentation:
+            self.train_ds = self.train_ds.map(lambda x, y: (data_augmentation(x, training=True), y))             
         
         
     @staticmethod
@@ -75,3 +67,4 @@ class ModelTraining:
             path=self.config.trained_model_path,
             model=self.model
         )
+        save_training_manifest(self.config.trained_model_path, self.split_manifest)

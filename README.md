@@ -1,6 +1,6 @@
 # Kidney Disease Classification using MLflow-DVC
 
-> **Evaluation integrity notice (historical experiment):** Training currently reserves 20% via Keras, while evaluation reserves 30% from the same seeded directory inventory. The larger evaluation subset can include images used in training. The existing model and reported scores must not be presented as independent-test or diagnostic performance. Recover dataset provenance, class labels and patient/study identifiers before any scientific validation. This is an educational VGG-16 / MLflow / DVC workflow, not a clinical tool.
+**Audited split (review branch):** Replaces overlapping historical image subsets with a deterministic, class-aware training/validation/test inventory. Exact duplicate images are deduplicated by SHA-256, conflicting labels fail closed, and evaluation requires a matching saved Rerun manifest bound to the model bytes. This prevents exact image-byte overlap; images from the same patient/study may still cross splits until trustworthy group identifiers are available. No retraining, fresh metric, or diagnostic claim is made. Existing scores/model remain historical and cannot be evaluated by the revised pipeline without retraining.
 
 ## Workflows:
 
@@ -185,3 +185,11 @@ File d:\data_science\kidney_disease_classification\.venv\Lib\site-packages\ensur
 
 EnsureError: Argument y of type <class 'str'> to <function get_product at 0x0000016EBEB68540> does not match annotation type <class 'int'>
 ```
+
+## Data-free checks for this branch
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+These tests verify the split's deterministic, disjoint image hashes, duplicate handling, and model/data inventory guards using synthetic bytes. The TensorFlow/DVC end-to-end training pipeline needs an authorized dataset and configured environment. Do not run the remote download/tracking steps until dataset terms and MLflow destination are verified. DVC will produce `artifacts/model_training/model.split.json` beside its model after retraining.

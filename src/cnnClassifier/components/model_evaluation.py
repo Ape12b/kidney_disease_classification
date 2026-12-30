@@ -1,6 +1,7 @@
 from pathlib import Path
 from cnnClassifier.entity.config_entity import EvaluationConfig
 from cnnClassifier.utils.common import save_json
+from cnnClassifier.components.dataset_split import load_verified_manifest, make_dataset
 import mlflow
 from urllib.parse import urlparse
 import tensorflow as tf
@@ -15,18 +16,14 @@ class ModelEvaluation:
         img_width = self.config.params_image_size[:-1][1]
         img_size = (img_height, img_width)
         
-        self.test_ds = tf.keras.utils.image_dataset_from_directory(
-                self.config.training_data,
-                validation_split=0.3,
-                subset="validation",
-                seed=123,
-                image_size=img_size,
-                batch_size=self.config.params_batch_size)
+        manifest = load_verified_manifest(self.config.training_data, self.config.path_of_model)
+        self.test_ds = make_dataset(self.config.training_data, manifest, "test",
+                                    img_size, self.config.params_batch_size)
         
         # Optimizing
         AUTOTUNE = tf.data.AUTOTUNE
 
-        self.test_ds = self.test_ds.cache().shuffle(1000).prefetch(buffer_size=AUTOTUNE)
+        self.test_ds = self.test_ds.cache().prefetch(buffer_size=AUTOTUNE)
         
         # Normalizing
         normalization_layer = tf.keras.layers.Rescaling(1./255)

@@ -37,6 +37,7 @@ stages:
       - config/config.yaml
       - src/cnnClassifier/utils
       - src/cnnClassifier/components/model_training.py
+      - src/cnnClassifier/components/dataset_split.py
       - src/cnnClassifier/config/configuration.py
     params:
       - IMAGE_SIZE
@@ -45,6 +46,7 @@ stages:
       - AUGMENTATION
     outs:
       - artifacts/model_training/model.h5
+      - artifacts/model_training/model.split.json
   model_copying: 
     cmd: python src/cnnClassifier/utils/copy_model.py
     deps:
@@ -59,9 +61,11 @@ stages:
       - src/cnnClassifier/pipeline/stage_04_model_evaluation.py
       - artifacts/data_ingestion/raw/kidney-ct-scan-image
       - artifacts/model_training/model.h5
+      - artifacts/model_training/model.split.json
       - config/config.yaml
       - src/cnnClassifier/utils
       - src/cnnClassifier/components/model_evaluation.py
+      - src/cnnClassifier/components/dataset_split.py
       - src/cnnClassifier/config/configuration.py
     params:
       - IMAGE_SIZE
