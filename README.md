@@ -1,5 +1,7 @@
 # Kidney Disease Classification using MLflow-DVC
 
+> **Evaluation integrity notice (historical experiment):** Training currently reserves 20% via Keras, while evaluation reserves 30% from the same seeded directory inventory. The larger evaluation subset can include images used in training. The existing model and reported scores must not be presented as independent-test or diagnostic performance. Recover dataset provenance, class labels and patient/study identifiers before any scientific validation. This is an educational VGG-16 / MLflow / DVC workflow, not a clinical tool.
+
 ## Workflows:
 
 1. Update config.yaml
@@ -105,7 +107,7 @@ VGG-16 is a convolutional neural network (CNN) architecture proposed by the Visu
 
 ### Batch Normalization
 
-- Batch normalization is used to normalize activations for training stability.
+- The standard Keras VGG16 architecture does not include batch-normalization layers; the project uses this backbone.
 
 ### Dropout
 
